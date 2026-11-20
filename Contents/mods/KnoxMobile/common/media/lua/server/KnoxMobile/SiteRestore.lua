@@ -33,11 +33,16 @@ local function fuelSettings(settings)
 end
 
 -- The generator in the site's hookup area. nil while the site's chunk isn't loaded on this machine.
+-- 0.3.3: also nil while only part of the hookup area is loaded. B42 chunks are 8 squares wide, so the 3x3 area often
+-- spans two chunks; at the edge of what the server has loaded, the hookup point could be loaded and the generator's
+-- square not, and the site read that as "the generator is gone" and unhooked (Maffman's multiplayer report).
 function SiteRestore.read(site)
     local cell = getCell()
     if not cell:getGridSquare(site.x, site.y, site.z or 0) then return nil end
+    local partial = false
     for _, p in ipairs(CellSites.hookupSquares(site)) do
         local sq = cell:getGridSquare(p.x, p.y, p.z)
+        if not sq then partial = true end
         local gen = sq and sq:getGenerator()
         if gen then
             local fuel = gen:getFuel()
@@ -45,6 +50,7 @@ function SiteRestore.read(site)
                 powerUsing = gen:getTotalPowerUsing(), gen = gen }
         end
     end
+    if partial then return nil end
     return { present = false }
 end
 

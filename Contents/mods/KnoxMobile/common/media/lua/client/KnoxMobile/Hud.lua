@@ -38,6 +38,13 @@ end
 KnoxMobileHudPanel = ISUIElement:derive("KnoxMobileHudPanel")
 local Panel = KnoxMobileHudPanel
 
+-- 0.3.3: clicks go through the status line (like the game's own tooltips), so it never blocks the watch's clock or
+-- anything else under its box.
+function Panel:instantiate()
+    ISUIElement.instantiate(self)
+    if self.javaObject then self.javaObject:setConsumeMouseEvents(false) end
+end
+
 function Panel:render()
     local text = Hud.text(Hud.data)
     if not text or (KnoxMobile.UI and KnoxMobile.UI.isOpen()) then return end
@@ -48,8 +55,20 @@ function Panel:render()
     self:drawText(text, x + 6, 2, unread and 1 or 0.85, unread and 0.85 or 0.85, unread and 0.3 or 0.85, 1, UIFont.Small)
 end
 
+-- The watch's clock (vanilla zombie.ui.Clock): x, y, width, height while it shows, else nil. It shows while a watch is
+-- worn, top right (bottom centre in split screen); in single player the game puts its speed buttons under it.
+function Hud.clockBox()
+    local c = UIManager and UIManager.getClock and UIManager.getClock()
+    if not c or not c:isVisible() then return nil end
+    local x, y, w, h = c:getX(), c:getY(), c:getWidth(), c:getHeight()
+    if type(x) ~= "number" or type(y) ~= "number" or type(w) ~= "number" or type(h) ~= "number" then return nil end
+    return x, y, w, h
+end
+
 -- Where the line goes (its top-left for a panel w wide): left of the single-player speed buttons when they show
--- (PC test 22t: 90 px from the right it covered them), else the top right, clear of the moodles.
+-- (PC test 22t: 90 px from the right it covered them), else the top right, clear of the moodles. 0.3.3: a worn watch's
+-- clock sits there too; on a server (no speed buttons) the line went over it (Oldru, Workshop 2026-11-15), so when they
+-- would touch, the line drops just under the clock.
 function Hud.anchor(w)
     local ok, x, y = pcall(function()
         if isClient() then return nil end
@@ -57,8 +76,15 @@ function Hud.anchor(w)
         if not (sc and sc:isVisible()) then return nil end
         return sc:getX(), sc:getY()
     end)
-    if ok and type(x) == "number" and type(y) == "number" and x > w + 8 then return math.floor(x - w - 8), math.floor(y) end
-    return getCore():getScreenWidth() - w - 90, 12
+    if ok and type(x) == "number" and type(y) == "number" and x > w + 8 then
+        x, y = math.floor(x - w - 8), math.floor(y)
+    else
+        x, y = getCore():getScreenWidth() - w - 90, 12
+    end
+    -- Either spot: never on the clock (single player too, in case another mod moved the speed buttons).
+    local cx, cy, cw, ch = Hud.clockBox()
+    if cx and x < cx + cw and x + w > cx and y < cy + ch and y + 20 > cy then y = math.floor(cy + ch + 6) end
+    return x, y
 end
 
 local function on()

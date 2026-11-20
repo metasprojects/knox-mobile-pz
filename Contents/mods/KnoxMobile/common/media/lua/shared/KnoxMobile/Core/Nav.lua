@@ -21,7 +21,7 @@ end
 
 -- Words people search with, by kind (English and Spanish).
 Nav.WORDS = { pharmacy = { "pharmacy", "drug", "medicine", "meds", "farmacia", "medicina" },
-    gas = { "gas", "fuel", "gasolina", "gasolinera" }, police = { "police", "sheriff", "cops", "policía", "policia" },
+    gas = { "gas", "fuel", "gasolina", "gasolinera" }, police = { "police", "sheriff", "cops", "polic\195\173a", "policia" },
     church = { "church", "iglesia" }, school = { "school", "escuela" },
     tower = { "tower", "cell", "site", "torre", "antena" } }
 

@@ -43,7 +43,7 @@ local FATES = {
 }
 
 -- Notes that point somewhere (Spanish: Lang/es): "the spare key", "la llave".
-local HINT_WORDS = { "key", "cabin", "lake house", "water at", "llave", "cabaña", "casa del lago", "agua en" }
+local HINT_WORDS = { "key", "cabin", "lake house", "water at", "llave", "caba\195\177a", "casa del lago", "agua en" }
 
 -- Template grammar ------------------------------------------------------------------------------
 

@@ -17,6 +17,9 @@ CellSites.MENU_RADIUS = 8   -- the site's right-click menu shows on squares this
 CellSites.TOWER_LOAD = 1    -- radio equipment load, in vanilla power units (a fridge-freezer is 0.13, an idle generator 0.02)
 CellSites.RESEND_MINUTES = 30 -- clients get a new estimate when it moves by more than this
 CellSites.MAX_MINUTES = 60 * 24 * 365
+-- 0.3.3: looks in a row that must find no generator before the site lets go of it. One odd look on a server (Maffman,
+-- Workshop 2026-11-14: "the tower keeps disconnecting after it was set up") no longer unhooks the site.
+CellSites.MISSING_LOOKS = 2
 
 function CellSites.byId(sites, id)
     for _, s in ipairs(sites) do if s.id == id then return s end end
@@ -106,9 +109,13 @@ function CellSites.step(entry, reading, now, s)
     if reading == nil then return { extra = 0, send = false } end
     local wasUp, wasUntil = CellSites.isUp(entry, now), entry.untilMin
     if not reading.present then
-        entry.connected, entry.untilMin, entry.lastCharge = false, nil, nil
+        -- Not seen this time: keep the estimate (as if unloaded) until MISSING_LOOKS looks in a row agree it's gone.
+        entry.missing = (entry.missing or 0) + 1
+        if entry.missing < CellSites.MISSING_LOOKS then return { extra = 0, send = false } end
+        entry.connected, entry.untilMin, entry.lastCharge, entry.missing = false, nil, nil, nil
         return { extra = 0, lost = true, send = true }
     end
+    entry.missing = nil
     local extra = 0
     if reading.running and (reading.fuel or 0) > 0 then
         if entry.lastCharge then extra = CellSites.extraFuel((now - entry.lastCharge) / 60, s.fuelUse, s.consumption) end
