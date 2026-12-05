@@ -51,6 +51,20 @@ local function status(job)
     return T("IGUI_KnoxMobile_JobDaysLeft", "%1 days left", left)
 end
 
+-- 0.3.4: what a finished job paid, under its text. Before, only a text 10-40 minutes after the thank-you said where
+-- the bag was, and 3 jobs in 10 pay nothing, so players went looking for rewards that weren't there (2026-11-25).
+local function paid(job)
+    if job.state ~= "done" then return nil end
+    if job.arc then return T("IGUI_KnoxMobile_JobPaidDee", "Dee has nothing to pay with yet.") end
+    if job.reward == "stash" and job.stash then
+        return T("IGUI_KnoxMobile_JobPaidStash", "They left you a bag inside %1.", Lang.t(job.stash))
+    end
+    if job.reward == "stash" then return T("IGUI_KnoxMobile_JobPaidStashText", "They left you a bag. Their text says where.") end
+    if job.reward == "thanks" then return T("IGUI_KnoxMobile_JobPaidThanks", "They had nothing to give but thanks.") end
+    if job.reward == "lie" then return T("IGUI_KnoxMobile_JobPaidNothing", "They never wrote again.") end
+    return nil
+end
+
 local ORDER = { offered = 1, active = 2, done = 3, expired = 4 }
 local function jobs()
     local list = {}
@@ -107,10 +121,16 @@ KnoxMobile.Apps.register({
         local top = y + 2
         ctx:text(summary(job), x + 3, top, ctx.style.accent)
         top = top + lh + 2
-        local maxLines = math.max(1, math.floor((h - lh * 3) / lh) - 1)
+        local pay = paid(job)
+        local payLines = pay and ctx:wrap(pay, w - 8) or {}
+        local maxLines = math.max(1, math.floor((h - lh * 3) / lh) - 1 - #payLines)
         for i, l in ipairs(ctx:wrap(job.offer or "", w - 8)) do
             if i > maxLines then break end
             ctx:text(l, x + 3, top)
+            top = top + lh
+        end
+        for _, l in ipairs(payLines) do
+            ctx:text(l, x + 3, top, ctx.style.accent)
             top = top + lh
         end
         ctx:list(actionRows(job), x, top + 4, w, h - (top + 4 - y))

@@ -219,7 +219,7 @@ return {
     ["You're a good person. Stay that way"] = "Voc\195\170 \195\169 uma boa pessoa. Continue assim",
     ["Thank you. I'll stop waiting by the phone now"] = "Obrigado. Vou parar de esperar ao lado do telefone agora",
     ["I owe you. I won't forget it"] = "Eu devo uma a voc\195\170. N\195\163o vou esquecer",
-    ["We buried a bag behind {place} before we left. Take it"] = "Enterramos uma sacola atr\195\161s de {place} antes de partir. Pegue",
+    ["We hid a bag inside {place} before we left. Take it"] = "Escondemos uma sacola dentro de {place} antes de partir. Pegue",
     ["It's handled. Don't come"] = "Est\195\161 resolvido. N\195\163o venha",
     ["We had to move. Don't go there"] = "Tivemos que nos mudar. N\195\163o v\195\161 l\195\161",
     ["Count the cans before anybody eats. We're short again"] = "Contem as latas antes de algu\195\169m comer. Estamos curtos de novo",

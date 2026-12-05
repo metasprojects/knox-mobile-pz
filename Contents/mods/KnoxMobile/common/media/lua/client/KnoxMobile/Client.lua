@@ -254,8 +254,13 @@ Net.onClient("callStart", function(args)
     Client.call.status = "active"
     Client.call.channel = args.channel
     Client.call.talkingSince = getTimestampMs() -- a talk lifts the mood when it ends (Traits.callRelief)
+    -- 0.3.4: one line before each step of a connecting call, so a console.txt that stops short names the step
+    -- (Workshop, Rosemberg 2026-11-23: answering a call crashed his game on his own server).
+    Util.log("call connected: partner", tostring(args.partner), "channel", tostring(args.channel),
+        "hands-free part", tostring(knoxHandsFree ~= nil), "phone-line part", tostring(knoxCallVoice ~= nil))
     Client.handsFree(true)
     Client.phoneLine(args.partner, args.quality)
+    Util.log("call connected: tuning the call's radio")
     if KnoxMobile.Audio then
         KnoxMobile.Audio.stopRing()
         KnoxMobile.Audio.startCall(args.channel, phoneById(Client.call.phoneId))

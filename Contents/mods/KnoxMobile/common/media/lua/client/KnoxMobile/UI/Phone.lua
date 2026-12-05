@@ -1325,7 +1325,7 @@ function Panel:drawAll()
     local backFP = camera and fp and not selfie and not self:fpCall()
     KnoxMobile.Hold.cameraDown = backFP or nil
     if Live then
-        -- In VR the screen is on your palm (or floats), so the 3D phone in a hand hides while it's open.
+        -- In VR the screen floats (or sits on your hand), so the 3D phone in a hand hides while it's open.
         Live.hide(self, backFP or (camera and Camera ~= nil and Camera.hideHeld == true) or self.vr == true)
         Live.picture(self)
     end
@@ -1762,7 +1762,7 @@ function UI.isOpen() return UI.panel ~= nil end
 function UI.open(player, item, keepHold)
     if UI.panel then UI.close(keepHold) end
     UI.resetText()
-    -- In VR (client/KnoxMobile/Vr.lua) the phone isn't raised into a hand: its screen goes on your palm instead.
+    -- In VR (client/KnoxMobile/Vr.lua) the phone isn't raised into a hand: its screen floats in front of you instead.
     local vr = KnoxMobile.Vr ~= nil and KnoxMobile.Vr.running()
     if keepHold or vr then KnoxMobile.Hold.phone = item else KnoxMobile.Hold.raise(player, item) end
     local p = KnoxMobilePhonePanel:new(player, item)
@@ -1805,6 +1805,7 @@ function UI.close(keepHold)
     if KnoxMobile.Audio then KnoxMobile.Audio.stopRadio() end
     local joypad = JoypadState.players[p.player:getPlayerNum() + 1]
     if joypad then setJoypadFocus(p.player:getPlayerNum(), nil) end
+    if KnoxMobile.Vr then KnoxMobile.Vr.closed(p) end
     if p.vr and not keepHold then
         -- VR: a phone you grabbed stays in your hand; closing only closes the screen.
         KnoxMobile.Hold.phone = nil

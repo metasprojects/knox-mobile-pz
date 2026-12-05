@@ -427,8 +427,8 @@ return {
         "Gracias. Ya dejar\195\169 de esperar junto al tel\195\169fono",
     ["I owe you. I won't forget it"] =
         "Te debo una. No lo voy a olvidar",
-    ["We buried a bag behind {place} before we left. Take it"] =
-        "Enterramos una bolsa detr\195\161s de {place} antes de irnos. Ll\195\169vatela",
+    ["We hid a bag inside {place} before we left. Take it"] =
+        "Escondimos una bolsa dentro de {place} antes de irnos. Ll\195\169vatela",
     ["It's handled. Don't come"] =
         "Ya est\195\161 resuelto. No vengas",
     ["We had to move. Don't go there"] =

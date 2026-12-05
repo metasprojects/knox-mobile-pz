@@ -96,7 +96,7 @@ Jobs.REWARD_TEXT = {
     "Like I said, it's worth it. We left a bag for you at {place}",
     "There's a bag we hid at {place} before all this. It's yours now",
     "Go to {place}. What's there is yours. We can't carry it anyway",
-    "We buried a bag behind {place} before we left. Take it",
+    "We hid a bag inside {place} before we left. Take it",
 }
 Jobs.EXPIRED = {
     "Never mind. It's too late",

@@ -8,7 +8,7 @@ and a cell network that dies with the grid.
 
 - **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3818422092 (Mod ID `KnoxMobile`)
 - **Everything for first person in one click:** https://steamcommunity.com/sharedfiles/filedetails/?id=3823860296
-- **Version:** 0.3.3, early access (released 2026-11-19): texts in Russian, Chinese, Spanish and Portuguese read right, restored towers stay up on servers, and the status line clears the watch.
+- **Version:** 0.3.4, early access (released 2026-12-04): job rewards that come, the floating phone back in VR, and a phone that gets out of your way when the dead get to you.
 - **Languages:** English, Spanish (Spain and Latin America), Russian, Brazilian Portuguese (also used for Portugal) and Simplified Chinese, menus and stories all.
 - **Made by:** Meta
 

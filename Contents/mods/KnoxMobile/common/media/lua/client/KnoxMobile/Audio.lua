@@ -171,6 +171,9 @@ local function apply(radio, want)
     if not dd then Util.log("phone audio: no radio device data"); return false end
     local channel, twoWay, phone, mode = want.channel, want.twoWay, want.phone, want.mode
     local _, volume, route = look(phone)
+    -- 0.3.4: said before the game calls below, so a console.txt that ends here names the step (Workshop, Rosemberg
+    -- 2026-11-23: answering a call crashed his game on his own server).
+    Util.log("phone audio: tuning", mode, "channel", channel, "two-way", twoWay)
     Audio.proxy, Audio.route = radio, route
     pcall(function() dd:setHasBattery(true) end)
     pcall(function() dd:setPower(1.0) end)
@@ -182,7 +185,10 @@ local function apply(radio, want)
     dd:setDeviceVolume(volume * Noise.audioQuality(route))
     pcall(function() dd:setHeadphoneType(HEADPHONE_TYPE[route] or -1) end)
     Audio.setHearing(Noise.hearingPenalty(route, noiseSettings()) ~= "none")
-    register(radio)
+    -- 0.3.4: on a server a call's voice goes through the voice code, which reads the radio straight from the
+    -- inventory; nothing is ever broadcast on a call's private channel, so the radio isn't put in the game's
+    -- broadcast device list (a step the October server test never reached with a second player).
+    if mode == "call" and isClient() then unregister() else register(radio) end
     -- Multiplayer voice: the server routes radio voice by the frequencies this sends.
     local p = me()
     if p and isClient() then pcall(function() p:updateEquippedRadioFreq() end) end

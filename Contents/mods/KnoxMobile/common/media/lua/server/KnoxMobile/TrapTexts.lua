@@ -33,7 +33,7 @@ function TrapTexts.send(player, rng)
     local mine = State.get().players[key]
     if not (mine and mine.number) then return nil end
     local used = {}
-    for _, q in pairs(State.get().quests) do used[q.site] = true end
+    used = QuestsWorld.usedFor(key, used) -- 0.3.4: a set stash frees its site
     local list = Quests.make(rng, 1, { startDay = Util.nowDay(), endDay = Util.nowDay(), trapChance = 0, used = used })
     local t = list[1]
     if not t then return nil end

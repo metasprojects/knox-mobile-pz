@@ -64,7 +64,7 @@ local function evidenceBag(player, rng)
     local key = Util.playerKey(player)
     local used = {}
     for _, s in ipairs(Sites.quests) do if s.kind ~= "police" or s.id == Dispatch.STATION then used[s.id] = true end end
-    for _, q in pairs(State.get().quests) do used[q.site] = true end
+    used = QuestsWorld.usedFor(key, used) -- 0.3.4: a set stash frees its site
     local list = Quests.make(rng, 1, { startDay = Util.nowDay(), endDay = Util.nowDay(), trapChance = 0, used = used })
     if not list[1] then return nil end
     QuestsWorld.add(key, list)

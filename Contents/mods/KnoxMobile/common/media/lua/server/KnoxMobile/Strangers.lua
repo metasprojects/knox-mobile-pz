@@ -21,7 +21,7 @@ local function stranger(rng) return Sim.issueNumber(State.get().numbers, rng) en
 function World.rumor(player, number, rng, at)
     local key = Util.playerKey(player)
     local used = {}
-    for _, q in pairs(State.get().quests) do used[q.site] = true end
+    used = QuestsWorld.usedFor(key, used) -- 0.3.4: a set stash frees its site
     local trap = math.min(100, (Util.settings().QuestTrapChance or 25) * 2)
     local list = Quests.make(rng, 1, { startDay = Util.nowDay(), endDay = Util.nowDay(), trapChance = trap, used = used })
     if not list[1] then return false end

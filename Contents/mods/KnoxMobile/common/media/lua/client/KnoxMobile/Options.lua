@@ -52,6 +52,11 @@ if PZAPI and PZAPI.ModOptions then
         T("IGUI_KnoxMobile_OptHudTip", "With the phone put away: new texts, bars and battery, small, top right."))
     opts:addTickBox("highContrast", T("IGUI_KnoxMobile_OptContrast", "High-contrast phone screens"), false,
         T("IGUI_KnoxMobile_OptContrastTip", "White on black, for the small LCD phones especially."))
+    -- 0.3.4 (client/KnoxMobile/Vr.lua): in a headset the phone floats in front of you; this puts its screen on your
+    -- off hand instead (0.3.1's way), falling back to floating when it can't.
+    opts:addTickBox("vrHand", T("IGUI_KnoxMobile_OptVrHand", "VR: phone screen on your hand"), false,
+        T("IGUI_KnoxMobile_OptVrHandTip",
+            "PZVR: on your off-hand palm while it faces you. PZVR Survivor: on your off hand. Off: the phone floats in front of you."))
 end
 
 local function value(id, default)
@@ -80,5 +85,6 @@ function Options.handsFree() return value("handsFree", true) end
 function Options.phoneLine() return value("phoneLine", true) end
 function Options.highContrast() return value("highContrast", false) end
 function Options.hud() return value("hud", true) end
+function Options.vrHand() return value("vrHand", false) end
 
 return Options

@@ -355,6 +355,7 @@ function Messaging.setupOwnSim(player, sim)
         -- One or two point to a stash (Core/Quests), never at a place another of this player's texts names.
         local used = {}
         for _, m in ipairs(list) do if m.place.site then used[m.place.site] = true end end
+        used = QuestsWorld.usedFor(key, used) -- 0.3.4: never where a stash is waiting, even after a new SIM
         local quests = Quests.make(rng, rng:int(1, 2), { startDay = storyStart + 1, endDay = storyStart + 20,
             trapChance = settings.QuestTrapChance, used = used })
         for _, q in ipairs(quests) do list[#list + 1] = q end

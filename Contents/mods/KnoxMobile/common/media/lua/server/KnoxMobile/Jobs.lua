@@ -44,8 +44,10 @@ function World.publicList(key)
     local out = {}
     for _, j in ipairs(book(key).list) do
         if j.state == "offered" or j.state == "active" or j.state == "done" or j.state == "expired" then
+            -- 0.3.4: a finished job also says what it paid: reward, stash (where the bag is), arc (Dee's own jobs).
             out[#out + 1] = { id = j.id, kind = j.kind, need = j.need, state = j.state, giver = j.giver,
-                offer = j.offer, deadline = j.deadline, place = { name = j.place.name, x = j.place.x, y = j.place.y } }
+                offer = j.offer, deadline = j.deadline, place = { name = j.place.name, x = j.place.x, y = j.place.y },
+                reward = j.reward, stash = j.stash, arc = j.arc and true or nil }
         end
     end
     return out
@@ -58,7 +60,7 @@ end
 local function usedSites(key)
     local used = {}
     for _, j in ipairs(book(key).list) do used[j.place.site] = true end
-    for _, q in pairs(State.get().quests) do used[q.site] = true end
+    used = QuestsWorld.usedFor(key, used) -- 0.3.4: a set stash frees its site
     return used
 end
 
@@ -119,7 +121,11 @@ function World.complete(player, job, rng)
         if list[1] then
             QuestsWorld.add(key, list)
             QuestsWorld.arm(list[1].questId)
+            job.stash = list[1].place.name -- 0.3.4: the Jobs app names the place too, not only the text
             say(player, job, Jobs.rewardText(rng, list[1].place.name), rng:int(10, 40))
+        else
+            how = "thanks" -- every stash site is waiting on another stash: only the thank-you
+            job.reward = how
         end
     end
     Util.log("job done for", Util.playerKey(player), ":", job.kind, "reward", how)

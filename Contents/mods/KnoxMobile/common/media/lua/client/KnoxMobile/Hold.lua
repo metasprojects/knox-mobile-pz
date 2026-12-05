@@ -81,11 +81,14 @@ local function dropPhone(player, item)
     if KnoxMobile.Client then KnoxMobile.Client.toast(Util.text("IGUI_KnoxMobile_Dropped", "You dropped your phone!"), "damage") end
 end
 
+-- 0.3.4: a stumble is a stagger forward (the game's bumpStaggerBehind, Bob_StaggerForward), not a fall. It used to
+-- set BumpFall, which put you flat on the ground mid-sprint, usually running from the dead (TikTok, 2026-12-04:
+-- "got stuck and murdered bc i was stuck"). The sandbox option has always said stumble.
 local function stumble(player)
     player:setBumpType("stagger")
     player:setVariable("BumpDone", false)
-    player:setVariable("BumpFall", true)
-    player:setVariable("BumpFallType", "pushedFront")
+    player:setVariable("BumpFall", false)
+    player:setVariable("BumpFallType", "pushedBehind")
 end
 
 -- Build 42 has no "grabbed by" call for players (grapple is the corpse-dragging system). A zombie attack
@@ -98,6 +101,37 @@ local function grabbed(player)
         return by ~= nil and by:isZombie()
     end)
     return ok and hit == true
+end
+
+-- 0.3.4: whether the open phone has the player's movement controls: a controller's stick drives the phone while it
+-- has the focus, and in Project Viewpoint's views the phone frees the cursor, so there is no mouse-look.
+function Hold.controlsTaken(player)
+    local panel = KnoxMobile.UI and KnoxMobile.UI.panel
+    if not panel then return false end
+    if panel.captured == true then return true end
+    return JoypadState ~= nil and JoypadState.players[player:getPlayerNum() + 1] ~= nil
+end
+
+-- 0.3.4: a zombie (not a Project A-Life survivor) after this player within 2.5 squares on the same floor, or any
+-- within 1.5.
+Hold.ZOMBIE_CLOSE, Hold.ZOMBIE_TOUCH = 2.5, 1.5
+function Hold.zombieOnYou(player)
+    local list = getCell() and getCell():getZombieList()
+    if not list then return false end
+    local ALife = require "KnoxMobile/Game/ALife"
+    local px, py, pz = player:getX(), player:getY(), player:getZ()
+    for i = 0, list:size() - 1 do
+        local z = list:get(i)
+        local dx, dy = math.abs(z:getX() - px), math.abs(z:getY() - py)
+        if dx <= Hold.ZOMBIE_CLOSE and dy <= Hold.ZOMBIE_CLOSE and math.abs(z:getZ() - pz) < 1
+            and not z:isDead() and not ALife.isNPC(z) then
+            local d = math.sqrt(dx * dx + dy * dy)
+            if d <= Hold.ZOMBIE_TOUCH then return true end
+            local ok, target = pcall(function() return z:getTarget() end)
+            if d <= Hold.ZOMBIE_CLOSE and ok and target == player then return true end
+        end
+    end
+    return false
 end
 
 -- Screen glow: a small light that follows the player while the screen is on in the dark.
@@ -126,9 +160,19 @@ local function check(player)
         if ZombRand(100) < settings.DropChance then dropPhone(player, item); holding = false end
     end
     -- Being grabbed always closes the phone; sometimes it hits the floor (spec §8.1).
-    if holding and grabbed(player) then
-        if ZombRand(100) < settings.DropChance then dropPhone(player, item) else closePanel() end
+    -- 0.3.4: an open phone closes even when it isn't in a hand (VR, or an equip that hadn't finished): it used to
+    -- stay open, holding the controller or the mouse, while the dead were eating you.
+    local open = KnoxMobile.UI ~= nil and KnoxMobile.UI.panel ~= nil
+    if (holding or open) and grabbed(player) then
+        if holding and ZombRand(100) < settings.DropChance then dropPhone(player, item) else closePanel() end
         holding = false
+    elseif open and Hold.controlsTaken(player) and Hold.zombieOnYou(player) then
+        -- 0.3.4: with a controller (the phone has the stick) or Viewpoint's cursor (no mouse-look), you can't run or
+        -- turn while the phone is open, so a zombie closing in puts it away before it reaches you.
+        closePanel()
+        if KnoxMobile.Client then
+            KnoxMobile.Client.toast(Util.text("IGUI_KnoxMobile_ZombieClose", "A zombie is on you. You put the phone away."), "damage")
+        end
     end
 
     -- A fall or knockdown can hurt pocketed phones; lying down to sleep or sitting on the ground can't.
