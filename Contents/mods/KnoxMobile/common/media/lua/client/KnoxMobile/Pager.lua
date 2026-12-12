@@ -51,9 +51,9 @@ Net.onClient("page", function(args)
     local player = getPlayer()
     if args.dead then toast(T("IGUI_KnoxMobile_PagerDead", "Your pager's battery is dead")); return end
     if args.alert == "vibrate" then
-        getSoundManager():playUISound("KnoxMobileVibrate")
+        KnoxMobile.Audio.ui("KnoxMobileVibrate")
     elseif player then
-        player:getEmitter():playSound("KnoxMobileLowBattery")
+        KnoxMobile.Audio.emit(player:getEmitter(), "KnoxMobileLowBattery")
     end
     toast(T("IGUI_KnoxMobile_PageToast", "PAGE %1", args.body or ""))
 end)

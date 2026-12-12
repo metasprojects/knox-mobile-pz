@@ -934,7 +934,7 @@ function Panel:flicker()
     if t >= (self.nextFlicker or 0) then
         self.flickerUntil = t + 150
         self.nextFlicker = t + 1500 + ZombRand(2500)
-        if ZombRand(3) == 0 then getSoundManager():playUISound("KnoxMobileCrackle") end
+        if ZombRand(3) == 0 then KnoxMobile.Audio.ui("KnoxMobileCrackle") end
     end
     return t < (self.flickerUntil or 0)
 end
@@ -1440,7 +1440,7 @@ function Panel:input(ev)
         return
     end
     if ev.type == "key" and KEYPAD[self.family] and state.power.on and state.look.soundMode ~= "silent" then
-        getSoundManager():playUISound("KnoxMobileButton")
+        KnoxMobile.Audio.ui("KnoxMobileButton")
     end
     if mode == "off" then
         if (ev.type == "key" and ev.key == "select") or ev.type == "tap" then

@@ -8,7 +8,7 @@ and a cell network that dies with the grid.
 
 - **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3818422092 (Mod ID `KnoxMobile`)
 - **Everything for first person in one click:** https://steamcommunity.com/sharedfiles/filedetails/?id=3823860296
-- **Version:** 0.3.4, early access (released 2026-12-04): job rewards that come, the floating phone back in VR, and a phone that gets out of your way when the dead get to you.
+- **Version:** 0.3.5, early access (released 2026-12-11): a Phone sound volume setting, from Off to 100 %, for rings, texts, alarms, buttons, apps and music.
 - **Languages:** English, Spanish (Spain and Latin America), Russian, Brazilian Portuguese (also used for Portugal) and Simplified Chinese, menus and stories all.
 - **Made by:** Meta
 

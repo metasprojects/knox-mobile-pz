@@ -68,7 +68,7 @@ function Flashlight.toggle(player, item)
         if KnoxMobile.Client then KnoxMobile.Client.toast(T("IGUI_KnoxMobile_TorchNeedsPower", "The phone has to be on")) end
         return
     end
-    getSoundManager():playUISound("KnoxMobileButton")
+    KnoxMobile.Audio.ui("KnoxMobileButton")
     if on and not player:isEquipped(item) and KnoxMobile.Hold then KnoxMobile.Hold.raise(player, item) end
     Flashlight.request(player, item, on)
     local open = KnoxMobile.UI and KnoxMobile.UI.panel and KnoxMobile.UI.panel.item == item

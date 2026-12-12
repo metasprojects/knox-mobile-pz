@@ -92,7 +92,7 @@ function Viewfinder:shoot()
         id, _, caption = C.shoot(player, item, Instant.SPEC, { instant = true })
     else
         caption = C and C.caption(player) or ""
-        pcall(function() getSoundManager():playUISound("KnoxMobileButton") end)
+        pcall(function() KnoxMobile.Audio.ui("KnoxMobileButton") end)
     end
     local name = T("IGUI_KnoxMobile_InstantPhotoName", "Photo: %1", caption)
     Net.toServer(player, "instantShot", { cameraId = item:getID(), id = id, caption = caption, name = name })

@@ -47,6 +47,13 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("phoneLine", T("IGUI_KnoxMobile_OptPhoneLine", "Phone-line voice on calls"), true,
         T("IGUI_KnoxMobile_OptPhoneLineTip",
             "The other caller sounds like a 1990s cell line: narrow, and gritty when the signal is weak. Needs ZombieBuddy."))
+    -- 0.3.5 (slinx, Workshop, 2026-12-11: "making the volume adjustable"): one volume for every phone sound you
+    -- hear (rings, texts, alarms, buttons, apps, music), on top of each phone's own Volume. Off to 100 % in tens.
+    -- Only what you hear: the dead still hear a ringing phone. A combo box, the option type Knox already uses.
+    local vol = opts:addComboBox("soundVolume", T("IGUI_KnoxMobile_OptVolume", "Phone sound volume"),
+        T("IGUI_KnoxMobile_OptVolumeTip",
+            "How loud you hear phone sounds: rings, texts, alarms, buttons, apps and music. The dead still hear them."))
+    for i = 0, 10 do vol:addItem(i == 0 and T("IGUI_KnoxMobile_OptVolumeOff", "Off") or (tostring(i * 10) .. " %"), i == 10) end
     opts:addTickBox("bigText", T("IGUI_KnoxMobile_OptBigText", "Bigger text on phone screens"), false)
     opts:addTickBox("hud", T("IGUI_KnoxMobile_OptHud", "Phone status on screen"), true,
         T("IGUI_KnoxMobile_OptHudTip", "With the phone put away: new texts, bars and battery, small, top right."))
@@ -86,5 +93,10 @@ function Options.phoneLine() return value("phoneLine", true) end
 function Options.highContrast() return value("highContrast", false) end
 function Options.hud() return value("hud", true) end
 function Options.vrHand() return value("vrHand", false) end
+-- 0.3.5: the "Phone sound volume" option, 0 (off) to 1 (as made).
+function Options.soundVolume()
+    local i = tonumber(value("soundVolume", 11)) or 11
+    return math.max(0, math.min(10, math.floor(i) - 1)) / 10
+end
 
 return Options

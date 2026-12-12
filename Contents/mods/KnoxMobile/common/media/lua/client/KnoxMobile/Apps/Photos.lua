@@ -68,7 +68,7 @@ end
 
 -- Your own caption-only photo (no Java part): a click and the caption from what's around.
 local function snapshot(ctx)
-    getSoundManager():playUISound("KnoxMobileButton")
+    KnoxMobile.Audio.ui("KnoxMobileButton")
     ctx:setting("photo", KnoxMobile.Camera and KnoxMobile.Camera.caption(ctx.player) or "")
 end
 

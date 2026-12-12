@@ -105,7 +105,7 @@ function Panel:advance(now)
         self.shown = self.shown + 1
         local item = self.items[self.shown]
         local sound = self.shown == 1 and "KnoxMobileCrackle" or (item.beep and "KnoxMobileLowBattery" or nil)
-        if sound then pcall(function() self.player:getEmitter():playSound(sound) end) end
+        if sound then pcall(function() KnoxMobile.Audio.emit(self.player:getEmitter(), sound) end) end
     end
     return self.shown
 end

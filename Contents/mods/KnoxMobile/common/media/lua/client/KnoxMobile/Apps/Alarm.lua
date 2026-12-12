@@ -335,10 +335,10 @@ end)
 local function playRing(player, r)
     local mine = r.phoneId and Phones.findById(player, r.phoneId)
     if mine then
-        player:getEmitter():playSound(r.sound or "KnoxMobileRing")
+        KnoxMobile.Audio.emit(player:getEmitter(), r.sound or "KnoxMobileRing")
     else
         local emitter = getWorld():getFreeEmitter(r.x + 0.5, r.y + 0.5, r.z)
-        if emitter then emitter:playSound(r.sound or "KnoxMobileRing") end
+        KnoxMobile.Audio.emit(emitter, r.sound or "KnoxMobileRing")
     end
     -- An alarm in your pocket, or one ringing close by, wakes you.
     if player:isAsleep() and (mine or (r.radius or 0) >= 1) then

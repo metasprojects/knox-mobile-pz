@@ -375,7 +375,7 @@ function Camera.shoot(player, phone, spec, opts)
     -- The time, a random number and this session's count: two photos never share an id (and with it a file).
     shotCount = shotCount + 1
     local id = string.format("p%d-%d-%d", math.floor(getTimestampMs()), ZombRand(100000), shotCount)
-    getSoundManager():playUISound("KnoxMobileButton")
+    KnoxMobile.Audio.ui("KnoxMobileButton")
     local flashed = flash(player)
     local caption = Camera.caption(player)
     if Camera.front and Camera.hasFront(spec) then

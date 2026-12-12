@@ -82,7 +82,8 @@ function Player.play(phone, index)
         return false
     end
     Util.log("Music: playing", song.track, "on", how)
-    pcall(function() emitter:setVolume(id, volume * Noise.audioQuality(how)) end)
+    local master = KnoxMobile.Audio and KnoxMobile.Audio.master and KnoxMobile.Audio.master() or 1
+    pcall(function() emitter:setVolume(id, volume * Noise.audioQuality(how) * master) end)
     if private and KnoxMobile.Audio then
         KnoxMobile.Audio.setHearing(Noise.hearingPenalty(how, { hearingPenalty = Util.settings().HearingPenalty }) ~= "none")
     end

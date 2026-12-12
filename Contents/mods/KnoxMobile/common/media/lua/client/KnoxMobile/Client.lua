@@ -299,7 +299,7 @@ Tick.add("rings in the dark", function()
         local r = Client.ringsAt[i]
         if t >= r.at then
             local emitter = getWorld():getFreeEmitter(r.x + 0.5, r.y + 0.5, r.z)
-            if emitter then emitter:playSound("KnoxMobileRing") end
+            KnoxMobile.Audio.emit(emitter, "KnoxMobileRing")
             r.left, r.at = r.left - 1, t + 3200
             if r.left <= 0 then table.remove(Client.ringsAt, i) end
         end

@@ -33,19 +33,49 @@ function Audio.gain(volume, inBag)
     return v
 end
 
+-- 0.3.5: the "Phone sound volume" mod option, 0 to 1, on top of everything below.
+function Audio.master()
+    local o = KnoxMobile.Options
+    local m = o and o.soundVolume and o.soundVolume() or 1
+    return math.max(0, math.min(1, m))
+end
+
+-- Sets a playing sound's volume for this client: v (as made: 1) times the master volume.
+function Audio.level(emitter, id, v)
+    v = (v or 1) * Audio.master()
+    if emitter and v ~= 1 and id and id ~= 0 then pcall(function() emitter:setVolume(id, v) end) end
+    return id
+end
+
+-- A phone sound on an emitter (yours or a spot in the world), at the master volume.
+function Audio.emit(emitter, sound, v)
+    if not emitter then return nil end
+    return Audio.level(emitter, emitter:playSound(sound), v)
+end
+
+-- A cue only you hear (buttons, the vibrate buzz, ringback). Below full volume it plays on your own emitter and
+-- only here (playSoundImpl, as the music does), since a UI sound can't be turned down.
+function Audio.ui(sound)
+    local m = Audio.master()
+    if m >= 1 then return getSoundManager():playUISound(sound) end
+    if m <= 0 then return nil end
+    local p = me()
+    if not p then return nil end
+    local emitter = p:getEmitter()
+    local id
+    if emitter.playSoundImpl then id = emitter:playSoundImpl(sound, p) else id = emitter:playSound(sound) end
+    return Audio.level(emitter, id, 1)
+end
+
 local function play(sound, inBag, volume)
     local p = me()
     if not p then return nil end
     -- Vibration is a cue only the player feels (spec §8.6); everything else is a sound in the world.
     if sound == "KnoxMobileVibrate" then
         if inBag and ZombRand(100) >= Audio.BAG_BUZZ * 100 then return nil end
-        return getSoundManager():playUISound(sound)
+        return Audio.ui(sound)
     end
-    local emitter = p:getEmitter()
-    local id = emitter:playSound(sound)
-    local v = Audio.gain(volume, inBag)
-    if v ~= 1 and id and id ~= 0 then pcall(function() emitter:setVolume(id, v) end) end
-    return id
+    return Audio.emit(p:getEmitter(), sound, Audio.gain(volume, inBag))
 end
 
 -- Zombie noise is made by the server so every zombie nearby hears it, in multiplayer too.
@@ -258,7 +288,7 @@ Tick.add("phone audio tick", function()
     local call = KnoxMobile.Client and KnoxMobile.Client.call
     if call and call.status == "outgoing" and t >= (Audio.nextRingback or 0) then
         Audio.nextRingback = t + Noise.PULSE_SECONDS * 1000
-        getSoundManager():playUISound("KnoxMobileRingback")
+        Audio.ui("KnoxMobileRingback")
     end
     if Audio.mode and t >= Audio.nextPulse then
         Audio.nextPulse = t + Noise.PULSE_SECONDS * 1000
