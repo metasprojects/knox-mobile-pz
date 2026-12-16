@@ -5,6 +5,7 @@
 -- Single player only: it adds and removes items in the player's own inventory.
 local Phones = require "KnoxMobile/Game/Phones"
 local Util = require "KnoxMobile/Game/Util"
+local Files = require "KnoxMobile/Game/Files"
 local ItemIds = require "KnoxMobile/ItemIds"
 local Sandbox = require "KnoxMobile/Core/Sandbox"
 local Frames = require "KnoxMobile/Data/Frames"
@@ -273,24 +274,16 @@ function SelfTest.run(player)
     end)
 end
 
--- Knox-Run-All-Tests.cmd leaves "run" in Zomboid/Lua/knox_autotest.txt: the tests start by themselves shortly
--- after a game loads, and the file is set to "done".
+-- Knox-Run-All-Tests.cmd leaves "run" in knox_autotest.txt (Zomboid/Lua before 42.23, Zomboid/mod_storage/knoxmobile
+-- from 42.23): the tests start by themselves shortly after a game loads, and the file is set to "done".
 local AUTO_FILE = "knox_autotest.txt"
 local autoAt = nil
 Events.OnGameStart.Add(Util.safe("self-test auto", function()
-    local ok, line = pcall(function()
-        local r = getFileReader(AUTO_FILE, false)
-        if not r then return nil end
-        local l = r:readLine()
-        r:close()
-        return l
-    end)
+    -- 0.3.6: through Game/Files (Build 42.23's ModStorage). On 42.23 the file lives in Zomboid/mod_storage/knoxmobile/,
+    -- read before the old Zomboid/Lua one: test harnesses must write "run" THERE, or the "done" left there wins.
+    local ok, line = pcall(Files.read, AUTO_FILE)
     if not ok or line ~= "run" then return end
-    pcall(function()
-        local w = getFileWriter(AUTO_FILE, true, false)
-        w:write("done")
-        w:close()
-    end)
+    pcall(Files.write, AUTO_FILE, "done")
     autoAt = getTimestampMs() + 15000
     if KnoxMobile.Client then KnoxMobile.Client.toast("Knox Mobile tests start in 15 seconds. Hands off for a minute.") end
 end))

@@ -5,6 +5,7 @@
 local CameraSpec = require "KnoxMobile/Core/CameraSpec"
 local Phones = require "KnoxMobile/Game/Phones"
 local Util = require "KnoxMobile/Game/Util"
+local Files = require "KnoxMobile/Game/Files"
 local Net = require "KnoxMobile/Game/Net"
 local State = require "KnoxMobile/State"
 
@@ -16,27 +17,15 @@ local DIR = "KnoxMobile/photos/"
 local uploads = {} -- id -> { key, parts, got, chunks, meta }
 
 -- Build 42's getFileWriter only opens some extensions (.txt .json .ini .log .cfg; .b64 gave nil: second pass of the
--- final test, every photo "could not be written").
+-- final test, every photo "could not be written"). 0.3.6: through Game/Files, Build 42.23's ModStorage, same names.
 local function path(id) return DIR .. id .. ".txt" end
 
 function PhotoStore.write(id, data)
-    local w = getFileWriter(path(id), true, false)
-    if not w then return false end
-    w:write(data)
-    w:close()
-    return true
+    return Files.write(path(id), data)
 end
 
 function PhotoStore.read(id)
-    local r = getFileReader(path(id), false)
-    if not r then return nil end
-    local parts, line = {}, r:readLine()
-    while line do
-        parts[#parts + 1] = line
-        line = r:readLine()
-    end
-    r:close()
-    local s = table.concat(parts)
+    local s = Files.read(path(id))
     return s ~= "" and s or nil
 end
 
