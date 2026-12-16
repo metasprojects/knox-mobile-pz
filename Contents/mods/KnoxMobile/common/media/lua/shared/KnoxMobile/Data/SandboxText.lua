@@ -10,7 +10,7 @@ return {
         KnoxMobileCommunity = "Knox Mobile: Groups and Safety",
     },
     options = {
-        EraLimit = { "Phone eras", "Which phones exist. 1993 only: just the brick phones of July 1993 (the two year options below don't count). All eras: the two year options decide.", { "All eras", "1993 only" } },
+        EraLimit = { "Phone eras (Period mode)", "Which phones exist. All eras: the two year options below decide. 1993 only: just the phones of July 1993 (brick, bag phone, car phone). Period: the 1993 phones, carried by the people who had them then (suits, doctors, cops, dealers), in offices, well-off homes and cars, with pagers everywhere; the modern phones are classified prototypes, found only in army storage. 1993 only and Period ignore the two year options.", { "All eras", "1993 only", "Period (1993, realistic)" } },
         OldestPhoneYear = { "Oldest phone year", "No phone older than this turns up: in houses, on zombies, in boxes, as a starting phone. 1993 DoorStop, 2000 Cinderblock, 2003 Soapbar, 2009 XpressoMusic and Bramble Bend, 2010 PearPhone 4, 2013 Supernova IV (the car phone kit counts as 1993). Phones already in your world stay.",
             { "1993", "2000", "2003", "2009", "2010", "2013" } },
         NewestPhoneYear = { "Newest phone year", "No phone newer than this turns up. 2003: no smartphones (the first are the 2009 XpressoMusic and Bramble Bend). 2000: only the DoorStop and the Cinderblock. Phones already in your world stay.",

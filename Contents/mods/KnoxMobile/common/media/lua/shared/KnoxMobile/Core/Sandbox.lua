@@ -7,7 +7,9 @@ local Sandbox = {}
 Sandbox.PHONE_YEARS = { "1993", "2000", "2003", "2009", "2010", "2013" }
 
 Sandbox.OPTIONS = {
-    { name = "EraLimit", type = "enum", default = "All", page = "KnoxMobilePhones", values = { "All", "1993Only" } },
+    -- 0.3.7: "Period" (Core/Period): the 1993 phones on the people who had them, modern phones as army prototypes.
+    -- Added at the end, so saved choices keep their number.
+    { name = "EraLimit", type = "enum", default = "All", page = "KnoxMobilePhones", values = { "All", "1993Only", "Period" } },
     -- Which years of phones exist (Workshop, 2026-10-24: "smartphones from 2000 - 2003 but not later", "just
     -- 1993-2000"). EraLimit "1993Only" still wins, so old saves keep their brick phones.
     { name = "OldestPhoneYear", type = "enum", default = "1993", page = "KnoxMobilePhones", values = Sandbox.PHONE_YEARS },
@@ -150,7 +152,7 @@ end
 -- before 0.2.2). "1993 only" is 1993 to 1993 whatever the year options say.
 function Sandbox.yearRange(settings)
     if type(settings) ~= "table" then settings = { EraLimit = settings } end
-    if settings.EraLimit == "1993Only" then return 1993, 1993 end
+    if settings.EraLimit == "1993Only" or settings.EraLimit == "Period" then return 1993, 1993 end
     local lo = tonumber(settings.OldestPhoneYear) or 1993
     local hi = tonumber(settings.NewestPhoneYear) or 9999
     if lo > hi then lo, hi = hi, lo end

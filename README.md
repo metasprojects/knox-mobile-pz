@@ -8,7 +8,7 @@ and a cell network that dies with the grid.
 
 - **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3818422092 (Mod ID `KnoxMobile`)
 - **Everything for first person in one click:** https://steamcommunity.com/sharedfiles/filedetails/?id=3823860296
-- **Version:** 0.3.6, early access (released 2026-12-15): the phone opens again (0.3.5's volume setting broke it), and ready for Project Zomboid 42.23.
+- **Version:** 0.3.7, early access (released 2026-12-16): Period mode (the 1993 phones on the people who had them), phones on the belt, and declining a call with a text.
 - **Languages:** English, Spanish (Spain and Latin America), Russian, Brazilian Portuguese (also used for Portugal) and Simplified Chinese, menus and stories all.
 - **Made by:** Meta
 

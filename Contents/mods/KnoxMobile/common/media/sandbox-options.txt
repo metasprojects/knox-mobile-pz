@@ -3,7 +3,7 @@ VERSION = 1,
 option KnoxMobile.EraLimit
 {
     type = enum,
-    numValues = 2,
+    numValues = 3,
     default = 1,
     page = KnoxMobilePhones,
     translation = KnoxMobile_EraLimit,

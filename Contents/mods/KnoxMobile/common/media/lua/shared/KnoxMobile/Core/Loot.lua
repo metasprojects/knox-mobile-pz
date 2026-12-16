@@ -5,6 +5,7 @@ local ItemIds = require "KnoxMobile/ItemIds"
 local AudioGear = require "KnoxMobile/Core/AudioGear"
 local Power = require "KnoxMobile/Core/Power"
 local Sandbox = require "KnoxMobile/Core/Sandbox"
+local Period = require "KnoxMobile/Core/Period"
 
 local Loot = {}
 
@@ -156,6 +157,11 @@ function Loot.entries(registry, accessories, sandbox)
     if mult <= 0 then return out end
     local _, newest = Sandbox.yearRange(sandbox)
     local only1993 = newest <= 1993
+    -- 0.3.7 Period mode (Core/Period): offices, well-off homes and cars over ordinary houses; pagers everywhere.
+    local period = Period.on(sandbox)
+    local function loose(list) return period and Period.looseFactor(list) or 1 end
+    local glovebox = period and Period.GLOVEBOX or 1
+    local pagers = period and Period.PAGERS or 1
 
     local models, total = {}, 0
     for _, model in ipairs(registry:spawnable(sandbox)) do models[#models + 1] = model end
@@ -180,13 +186,13 @@ function Loot.entries(registry, accessories, sandbox)
         for list, budget in pairs(Loot.BOXED) do add(out, { list }, ItemIds.box(model), budget * boxPart * boxes) end
         for list, budget in pairs(Loot.LOOSE) do
             for _, color in ipairs(model.colors) do
-                add(out, { list }, ItemIds.phone(model, color), budget * part * houses / #model.colors)
+                add(out, { list }, ItemIds.phone(model, color), budget * loose(list) * part * houses / #model.colors)
             end
         end
-        if Loot.GLOVEBOX * part * houses > 0 then
+        if Loot.GLOVEBOX * glovebox * part * houses > 0 then
             for _, color in ipairs(model.colors) do
                 out[#out + 1] = { list = "GloveBox", item = ItemIds.full(ItemIds.phone(model, color)),
-                    weight = Loot.GLOVEBOX * part * houses / #model.colors, vehicle = true }
+                    weight = Loot.GLOVEBOX * glovebox * part * houses / #model.colors, vehicle = true }
             end
         end
     end
@@ -204,6 +210,7 @@ function Loot.entries(registry, accessories, sandbox)
         if not (only1993 and modern) and not outOfYears(ItemIds.full(a.id))
             and Loot.fitsSomePhone(registry, a, phones, sandbox.ExactChargersForOldPhones) then
             local w = (a.rarity == "rare" and 1 or 4) * mult
+            if a.kind == "pager" then w = w * pagers end
             if a.kind == "magazine" then
                 add(out, MAGAZINE_STORES, a.id, w * 0.5)
             elseif a.kind == "catalog" then

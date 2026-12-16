@@ -93,11 +93,31 @@ local function dropOutOfYears(container, items)
     end
 end
 
+-- 0.3.7 Period mode (Core/Period): now and then an army storage container holds a classified prototype, one of the
+-- modern phones. New and sealed, and marked, so the year filter above leaves it and the tooltip names it.
+local Period = require "KnoxMobile/Core/Period"
+local ItemIds = require "KnoxMobile/ItemIds"
+local function addPrototype(room, container)
+    local sv = SandboxVars and SandboxVars.KnoxMobile or {}
+    local settings = Sandbox.read(sv)
+    if not Period.on(settings) or not Period.isMilitaryRoom(room) then return end
+    local rng = Rng.new("proto:" .. tostring(room) .. ":" .. tostring(container) .. ":" .. tostring(getTimestampMs()))
+    if not rng:chance(Period.PROTOTYPE_CHANCE * (settings.RarityMultiplier or 1)) then return end
+    local model = rng:pick(Period.prototypes(Registry.withBundledPhones()))
+    if not model then return end
+    local item = container:AddItem(ItemIds.full(ItemIds.phone(model, rng:pick(model.colors))))
+    if not item then return end
+    local md = item:getModData()
+    md.KnoxMobileOrigin, md.KnoxMobilePrototype = "newInBox", true
+    print("[KnoxMobile] loot: a classified prototype (" .. model.id .. ") in " .. tostring(room))
+end
+
 -- 0.2.2: and every locked found phone gets its way in (server/Clues.lua: on the body, in the house, in the glove box).
 local ClueWorld = require "KnoxMobile/ClueWorld"
-local function addKit(container)
+local function addKit(container, room)
     local items = itemsOf(container)
     if items then dropOutOfYears(container, items) end
+    if items then addPrototype(room, container) end
     local phones, found = {}, {}
     for i = 0, (items and items:size() or 0) - 1 do
         local it = items:get(i)
@@ -132,7 +152,9 @@ if Events.OnFillContainer then
             if itemsOf(args[i]) then container = args[i]; break end
         end
         if not container then return end
-        local ok, err = pcall(addKit, container)
+        -- The room name comes first when the game passes one (a string; a bag's roll passes "Container").
+        local room = type(args[1]) == "string" and args[1] or nil
+        local ok, err = pcall(addKit, container, room)
         if not ok then print("[KnoxMobile] phone kit failed: " .. tostring(err)) end
     end)
 end

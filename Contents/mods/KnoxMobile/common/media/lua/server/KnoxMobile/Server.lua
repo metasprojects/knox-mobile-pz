@@ -6,6 +6,7 @@ local MessageQueue = require "KnoxMobile/Core/MessageQueue"
 local Repeaters = require "KnoxMobile/Core/Repeaters"
 local Rng = require "KnoxMobile/Core/Rng"
 local Loot = require "KnoxMobile/Core/Loot"
+local Period = require "KnoxMobile/Core/Period"
 local Story = require "KnoxMobile/Core/Story"
 local Lang = require "KnoxMobile/Core/Lang"
 local FamilyCall = require "KnoxMobile/Core/FamilyCall"
@@ -1247,15 +1248,19 @@ Events.OnZombieDead.Add(Util.safe("zombie phone", function(zombie)
     local rng = Rng.new(tostring(State.get().seed) .. ":z:" .. tostring(zombie:getOnlineID()) .. ":" .. tostring(Util.nowMinutes())
         .. ":" .. math.floor(zombie:getX()) .. "," .. math.floor(zombie:getY()) .. ":" .. zombieDeaths)
     local chance = (settings.ZombiePhoneChance and settings.ZombiePhoneChance / 100 or ZOMBIE_CHANCE)
+    local outfit = zombie.getOutfitName and zombie:getOutfitName() or nil
+    -- 0.3.7 Period mode: in 1993 it was the suits, doctors, cops and dealers who carried one (Core/Period).
+    local period = Period.on(settings)
+    if period then chance = chance * Period.zombieFactor(outfit) end
     -- One whose phone rang in its pocket, or one killed where a phone rang lately (Ringing.lua), always has it.
     local rang = KnoxMobile.Ringing and KnoxMobile.Ringing.claim(zombie, zombie:getX(), zombie:getY())
     if not rang and not rng:chance(chance * (settings.RarityMultiplier or 1)) then return end
     local inv = zombie:getInventory()
-    local item = Server.addFoundPhone(inv, rng, settings)
+    local item = Server.addFoundPhone(inv, rng, settings, period and Period.onBody or nil)
     if not item then return end
     local md = item:getModData()
     md.KnoxMobileOwnerName = (bandit and bandit.name) or descriptorName(zombie) or idCardName(inv)
-    md.KnoxMobileOutfit = zombie.getOutfitName and zombie:getOutfitName() or nil
+    md.KnoxMobileOutfit = outfit
     md.KnoxMobileFemale = zombie:isFemale()
     md.KnoxMobileMissed = rang
     -- The wallet, ID card and badge aren't on the body yet: the game adds them when someone first opens it, and the
@@ -1264,11 +1269,13 @@ Events.OnZombieDead.Add(Util.safe("zombie phone", function(zombie)
 end))
 
 -- A found phone in a container: the same model mix as the houses (Loot.share: 2 or 3 smartphones in 10). Returns the
--- item, or nil.
-function Server.addFoundPhone(inv, rng, settings)
+-- item, or nil. allow (optional): model -> true for the models that may be picked (0.3.7: no car phone on a body).
+function Server.addFoundPhone(inv, rng, settings, allow)
     local list = Phones.registry:spawnable(settings)
     local weights = {}
-    for _, m in ipairs(list) do weights[#weights + 1] = { m, Loot.share(m, settings, list) } end
+    for _, m in ipairs(list) do
+        if not allow or allow(m) then weights[#weights + 1] = { m, Loot.share(m, settings, list) } end
+    end
     local model = rng:weighted(weights)
     if not model then return nil end
     local item = inv:AddItem(ItemIds.full(ItemIds.phone(model, rng:pick(model.colors))))

@@ -13,6 +13,7 @@ local Words = require "KnoxMobile/Core/Words"
 local Power = require "KnoxMobile/Core/Power"
 local Frames = require "KnoxMobile/Data/Frames"
 local Tick = require "KnoxMobile/Game/Tick"
+local Net = require "KnoxMobile/Game/Net"
 
 local T = Util.text
 
@@ -713,7 +714,7 @@ function Panel:drawCall(c, top)
         outgoing = T("IGUI_KnoxMobile_CallCalling", "Calling..."), active = T("IGUI_KnoxMobile_CallActive", "On call") }
     -- Small LCDs: the caller on one line; Enter answers, Backspace declines or hangs up.
     if c.h - top < 5 * lineH() then
-        self.callSplit = c.h
+        self.callSplit, self.textSplit, self.declineText = c.h, nil, nil
         local who = Format.ellipsis(call.name or call.number or "", math.max(6, math.floor(c.w / 8)))
         c:text(call.status == "incoming" and T("IGUI_KnoxMobile_CallLine", "CALL %1", who) or who, c.w / 2, top + 2, nil, nil, "center")
         if c.h - top > 2 * lineH() then c:text(status[call.status] or "", c.w / 2, top + lineH() + 4, nil, nil, "center") end
@@ -725,6 +726,34 @@ function Panel:drawCall(c, top)
     c:text(call.name or call.number or "", c.w / 2, cy, nil, UIFont.Medium, "center")
     cy = cy + fontH(UIFont.Medium) + 10
     local half = (c.h - cy) / 2
+    if call.status ~= "incoming" then self.declineText = nil end
+    if call.status == "incoming" and self.declineText and UI.canTextCaller(call) then
+        -- 0.3.7: pick a reply; it goes to the caller as a text and the call is declined (1 to 4, or tap one).
+        c:text(T("IGUI_KnoxMobile_ReplyTitle", "Text and decline"), c.w / 2, cy, nil, nil, "center")
+        cy = cy + lineH() + 4
+        local rowH = math.max(lineH() + 6, math.floor((c.h - cy - 6) / #UI.declineReplies()))
+        self.replyTop, self.replyRowH = cy, rowH
+        for i, body in ipairs(UI.declineReplies()) do
+            local y = cy + (i - 1) * rowH
+            c:rect(6, y, c.w - 12, rowH - 4, { 0.25, 0.3, 0.4 }, 0.9)
+            c:text(i .. ". " .. body, 12, y + (rowH - 4) / 2 - lineH() / 2, { 1, 1, 1 })
+        end
+        return
+    end
+    if call.status == "incoming" and UI.canTextCaller(call) then
+        -- 0.3.7: Answer, Text (decline with a quick reply), Decline.
+        local h = c.h - cy
+        local a, t = math.floor(h * 0.42), math.floor(h * 0.22)
+        c:rect(6, cy, c.w - 12, a - 6, { 0.2, 0.7, 0.3 }, 0.9)
+        c:text(T("IGUI_KnoxMobile_Answer", "Answer"), c.w / 2, cy + a / 2 - lineH(), { 1, 1, 1 }, nil, "center")
+        c:rect(6, cy + a, c.w - 12, t - 6, { 0.25, 0.3, 0.4 }, 0.9)
+        c:text(T("IGUI_KnoxMobile_CallText", "Text"), c.w / 2, cy + a + t / 2 - lineH() / 2 - 3, { 1, 1, 1 }, nil, "center")
+        c:rect(6, cy + a + t, c.w - 12, h - a - t - 6, { 0.8, 0.2, 0.2 }, 0.9)
+        c:text(T("IGUI_KnoxMobile_Decline", "Decline"), c.w / 2, cy + a + t + (h - a - t) / 2 - lineH(), { 1, 1, 1 }, nil, "center")
+        self.callSplit, self.textSplit = cy + a, cy + a + t
+        return
+    end
+    self.textSplit = nil
     if call.status == "incoming" then
         c:rect(6, cy, c.w - 12, half - 6, { 0.2, 0.7, 0.3 }, 0.9)
         c:text(T("IGUI_KnoxMobile_Answer", "Answer"), c.w / 2, cy + half / 2 - lineH(), { 1, 1, 1 }, nil, "center")
@@ -755,8 +784,40 @@ function UI.callCaptionFits(text)
     return box ~= nil and #UI.wrap(text, box.w) <= box.lines
 end
 
+-- 0.3.7: decline a call with a quick text (MyPhone has it; Meta picked it for 0.3.7). Only for a caller with a real
+-- number, (ddd) ddd-dddd, the same rule as the quick texts in the phone's right-click menu (Menu.lua).
+function UI.canTextCaller(call)
+    return call ~= nil and type(call.number) == "string" and call.number:match("^%(%d%d%d%) %d%d%d%-%d%d%d%d$") ~= nil
+end
+
+function UI.declineReplies()
+    return { T("IGUI_KnoxMobile_ReplyCantTalk", "Can't talk now."), T("IGUI_KnoxMobile_ReplyCallBack", "I'll call you back."),
+        T("IGUI_KnoxMobile_QuickOnMyWay", "On my way"), T("IGUI_KnoxMobile_QuickNeedHelp", "Need help") }
+end
+
+function UI.declineWithText(player, item, call, i)
+    local body = UI.declineReplies()[i]
+    if not body or not UI.canTextCaller(call) then return false end
+    Net.toServer(player, "sendText", { phoneId = item:getID(), to = call.number, body = body })
+    KnoxMobile.Client.hangUp()
+    return true
+end
+
 function Panel:callInput(ev)
     local call = KnoxMobile.Client.call
+    if call.status == "incoming" and self.declineText and UI.canTextCaller(call) then
+        if ev.type == "key" and ev.key == "back" then self.declineText = nil; return end
+        local i = ev.type == "key" and tonumber(ev.key) or nil
+        if ev.type == "tap" and self.replyTop and self.replyRowH and ev.y >= self.replyTop then
+            i = math.floor((ev.y - self.replyTop) / self.replyRowH) + 1
+        end
+        if i and UI.declineWithText(self.player, self.item, call, i) then self.declineText = nil end
+        return
+    end
+    -- The Text button, or the "right" key: the replies.
+    local text = UI.canTextCaller(call) and self.textSplit and ((ev.type == "key" and ev.key == "right")
+        or (ev.type == "tap" and ev.y >= (self.callSplit or 0) and ev.y < self.textSplit))
+    if call.status == "incoming" and text then self.declineText = true; return end
     local answer = (ev.type == "key" and ev.key == "select") or (ev.type == "tap" and ev.y < (self.callSplit or 0))
     if call.status == "incoming" and answer then KnoxMobile.Client.answer()
     elseif (ev.type == "key" and (ev.key == "back" or ev.key == "select")) or ev.type == "tap" then KnoxMobile.Client.hangUp() end
@@ -1817,21 +1878,33 @@ end
 
 function UI.refresh() end -- the panel redraws every frame from the synced item data
 
--- The phone to open: the one in hand, else a working one that is on, else a working one, else any
--- (r7: the phone key opened a broken phone over a working one).
+-- 0.3.7: a phone clipped to the belt (the hotbar, AttachmentType Walkie) or loose in the main inventory, not in a bag.
+local function onBelt(it)
+    local slot = it.getAttachedSlot and it:getAttachedSlot() or -1
+    return slot ~= nil and slot > -1
+end
+
+-- The phone to open: the one in hand, else the one ringing with a call (0.3.7), else a working one that is on, else a
+-- working one, else any (r7: the phone key opened a broken phone over a working one). Ties go to a phone on the belt,
+-- then one in the main inventory, over one in a bag (0.3.7).
 function UI.pickPhone(player)
     local held = player:getSecondaryHandItem()
     if held and Phones.isPhone(held) then return held end
     held = player:getPrimaryHandItem()
     if held and Phones.isPhone(held) then return held end
     local phones = Phones.inventoryPhones(player)
+    local call = KnoxMobile.Client and KnoxMobile.Client.call
+    if call and call.status == "incoming" and call.phoneId then
+        for _, it in ipairs(phones) do if it:getID() == call.phoneId then return it end end
+    end
     local function score(it)
         local st = Phones.get(it)
         if not st then return 0 end
         local works = st.condition ~= "broken" and not st.rice
-        if works and st.power.on and st.battery.charge > 0 then return 3 end
-        if works then return 2 end
-        return 1
+        local where = onBelt(it) and 0.5 or (not Phones.inBag(player, it) and 0.25 or 0)
+        if works and st.power.on and st.battery.charge > 0 then return 3 + where end
+        if works then return 2 + where end
+        return 1 + where
     end
     local best, bestScore = phones[1], -1
     for _, it in ipairs(phones) do
@@ -1878,6 +1951,25 @@ function UI.toggle(player)
     local phone = UI.pickPhone(player)
     if phone then UI.open(player, phone) end
 end
+
+-- 0.3.7: a phone on the belt. Its hotbar key opens it (the game's equip takes it off the belt with its own animation)
+-- and closes it again (putting it away clips it back on: vanilla ISUnequipAction re-attaches a hotbar item). Any
+-- other hotbar item works as before.
+function UI.hookHotbar()
+    if not ISHotbar or ISHotbar.knoxPhones then return end
+    ISHotbar.knoxPhones = true
+    local activate = ISHotbar.activateSlot
+    function ISHotbar:activateSlot(slotIndex)
+        local item = self.attachedItems and self.attachedItems[slotIndex]
+        if item and Phones.isPhone(item) and self.chr and not self.chr:isDead() then
+            if UI.panel and UI.panel.item == item then UI.close() else UI.open(self.chr, item) end
+            return
+        end
+        return activate(self, slotIndex)
+    end
+end
+UI.hookHotbar()
+Events.OnGameStart.Add(Util.safe("phone hotbar", UI.hookHotbar))
 
 Events.OnKeyPressed.Add(Util.safe("phone key", function(key)
     local player = getPlayer()
