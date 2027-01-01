@@ -11,6 +11,7 @@ and a cell network that dies with the grid.
 - **Version:** 0.3.7, early access (released 2026-12-16): Period mode (the 1993 phones on the people who had them), phones on the belt, and declining a call with a text.
 - **Languages:** English, Spanish (Spain and Latin America), Russian, Brazilian Portuguese (also used for Portugal) and Simplified Chinese, menus and stories all.
 - **Made by:** Meta
+- **Discord:** https://discord.gg/zBEAxx6Sz5 (bug reports, ideas, updates)
 
 Players should install it from the Steam Workshop. This repository holds the mod exactly as it ships there.
 
