@@ -103,8 +103,8 @@ test suite are kept separately.
 
 - **[OpenPlane](https://github.com/metasprojects/OpenPlane)**: build your own planes for Nuclear Option
 - **[OpenTown](https://github.com/metasprojects/OpenTown)**: play a real place in Teardown
-- **[OpenSkies](https://github.com/metasprojects/open-skies)**: turn a real place into a Nuclear Option map
-- **[OpenSkies Maps](https://github.com/metasprojects/open-skies-releases)**: six real places, ready to fly
+- **[OpenSkies](https://github.com/metasprojects/OpenSkies)**: turn a real place into a Nuclear Option map
+- **[OpenSkies Maps](https://github.com/metasprojects/OpenSkies-Maps)**: six real places, ready to fly
 
 Questions, or something you made? Come say hi on [Discord](https://discord.gg/zBEAxx6Sz5).
 
