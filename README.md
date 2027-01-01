@@ -1,21 +1,22 @@
-# Knox Mobile: Phones, Calls & Camera for Project Zomboid (Build 42, Viewpoint, A-Life)
+<p align="center"><img src="media/banner.jpg" alt="Knox Mobile: Working phones, calls and a real camera for Project Zomboid." width="100%"></p>
 
-![Knox Mobile: STILL ONE BAR.](media/key-art.png)
+# Knox Mobile
 
-**Knox Mobile** is a phone mod for Project Zomboid **Build 42 (42.21+)**, single player and multiplayer, made for
-first person with Project Viewpoint. Seven phones from 1993 to 2013, calls and texts between players, a real camera,
-and a cell network that dies with the grid.
+**Working phones, calls and a real camera for Project Zomboid.**<br>
+Free mod · early access · by Meta
 
-- **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3818422092 (Mod ID `KnoxMobile`)
-- **Everything for first person in one click:** https://steamcommunity.com/sharedfiles/filedetails/?id=3823860296
-- **Version:** 0.3.7, early access (released 2026-12-16): Period mode (the 1993 phones on the people who had them), phones on the belt, and declining a call with a text.
-- **Languages:** English, Spanish (Spain and Latin America), Russian, Brazilian Portuguese (also used for Portugal) and Simplified Chinese, menus and stories all.
-- **Made by:** Meta
-- **Discord:** https://discord.gg/zBEAxx6Sz5 (bug reports, ideas, updates)
+**[⬇ Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3818422092)** · [Everything for first person in one click](https://steamcommunity.com/sharedfiles/filedetails/?id=3823860296) · [Discord](https://discord.gg/zBEAxx6Sz5)
 
-Players should install it from the Steam Workshop. This repository holds the mod exactly as it ships there.
+## Get started
 
-## Features
+1. **Subscribe** on the Steam Workshop (Build 42.21 or later; Mod ID `KnoxMobile`).
+2. **Turn on Knox Mobile** in the game's mod list.
+3. **Press 0** in the game to open the phone (change it under Options > Mods). Right-click a phone for everything else.
+
+Seven phones from 1993 to 2013, calls and texts between players, and a cell network that dies with the grid. Single player
+and multiplayer, made for first person with Project Viewpoint.
+
+## What it does
 
 ![A first-person selfie and a found phone's photo](media/first-person-pair.png)
 
@@ -63,7 +64,7 @@ Players should install it from the Steam Workshop. This repository holds the mod
 
 <img src="media/lineup.gif" alt="The phone lineup" width="240">
 
-## Requirements and compatibility
+## What you need
 
 - Project Zomboid Build 42.21 or later.
 - **Calls between players need voice chat set to Push to talk** (Options, Audio), and voice chat on for servers.
@@ -76,6 +77,13 @@ Players should install it from the Steam Workshop. This repository holds the mod
   faction chatter. Without it nothing changes.
 - Adds its own items and doesn't replace vanilla files.
 - Press **0** to open the phone (rebind under Options > Mods). Right-click a phone for everything else.
+
+- **Version:** 0.3.7, early access (released 2026-12-16): Period mode (the 1993 phones on the people who had them), phones on the belt, and declining a call with a text.
+- **Languages:** English, Spanish (Spain and Latin America), Russian, Brazilian Portuguese (also used for Portugal) and Simplified Chinese, menus and stories all.
+
+## Help
+
+Write on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3818422092) or on [Discord](https://discord.gg/zBEAxx6Sz5), and include your `console.txt` (in your Zomboid folder).
 
 ## What's in this repository
 
@@ -91,11 +99,16 @@ Under the hood: client/server Lua for Build 42's networked multiplayer, a small 
 for the live screen and the camera, scripted 3D models and textures, and 64 sandbox options. The build tools and
 test suite are kept separately.
 
-## Bugs and feedback
+## More by Meta
 
-Please use the Workshop page's comments or Discussions tab, and include your `console.txt` (in your Zomboid folder).
+- **[OpenPlane](https://github.com/metasprojects/OpenPlane)**: build your own planes for Nuclear Option
+- **[OpenTown](https://github.com/metasprojects/OpenTown)**: play a real place in Teardown
+- **[OpenSkies](https://github.com/metasprojects/open-skies)**: turn a real place into a Nuclear Option map
+- **[OpenSkies Maps](https://github.com/metasprojects/open-skies-releases)**: six real places, ready to fly
 
-## License
+Questions, or something you made? Come say hi on [Discord](https://discord.gg/zBEAxx6Sz5).
+
+## Credits and licence
 
 Copyright (c) 2026 Meta. All rights reserved. The mod is free to play from the Steam Workshop. Please don't
 re-upload it or reuse its code or art without permission.
